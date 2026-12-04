@@ -5,15 +5,15 @@ export const icon=k=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="
 export const mark=()=>`<a class="brand" href="/" aria-label="Проект 74, Энергоэффективные технологии — главная"><img src="/media/pipes.svg" alt="" width="48" height="44"><span>ПРОЕКТ<b>74</b></span></a>`
 export const machine=k=>`<div class="machine m-${k}" aria-hidden="true"></div>`
 const nodes=[['Приточная установка','Очищает и подаёт наружный воздух. Воздуховоды распределяют его по помещениям.','Сколько человек бывает в помещении и какое оборудование работает одновременно?'],['Тепловой пункт','Передаёт тепло в систему отопления здания. По трубам теплоноситель поступает к отопительным приборам.','Какой источник тепла доступен и как здание используют зимой?'],['Насосная установка','Поддерживает давление в сети, когда воду одновременно расходуют в нескольких точках.','Где находится ввод воды и какие приборы нужно подключить?'],['Канализационная насосная станция','Перекачивает стоки там, где их нельзя отвести самотёком. Необходимость станции зависит от высоты выпуска и точки подключения.','Где расположен выпуск канализации и известна ли его высотная отметка?']]
-export function studio(photo){
-const order=[projects[1],projects[2],projects[0]]
+export function studio(photo,priorityNavigation){
+const order=[projects[0],projects[1],projects[2]]
 return `<section class="studio" data-studio>
 <div class="wrap stage">
 <div class="intro">
 <div class="eyebrow">${icon("pin")}Челябинск и область</div>
 <h1>Инженерные<br>системы<span>.</span></h1>
-<p>Проектируем и монтируем вентиляцию, отопление, водоснабжение и канализацию для домов, бизнеса и производства.</p>
-<div class="actions"><a class="button" href="/brief/">${icon("doc")}Собрать задание</a><a class="button button-outline" href="/projects/">Наши проекты</a></div>
+<p>Проектируем и монтируем вентиляцию, кондиционирование и теплоснабжение. Работаем с отдельными помещениями, домами, коммерческими и промышленными зданиями.</p>
+<div class="actions"><a class="button" href="/contacts/" data-request="estimate">Запросить расчёт</a><a class="button button-outline" href="/brief/">${icon("doc")}Собрать задание</a></div>
 </div>
 <div class="drawing">
 <div class="switch" role="group" aria-label="Вид здания"><button data-view="cut" aria-pressed="true">${icon('layers')}Разрез</button><button data-view="model" aria-pressed="false">${icon('cube')}3D-схема</button></div>
@@ -25,9 +25,9 @@ ${items.map((s,i)=>`<button class="pin" data-node="${i}" aria-haspopup="dialog" 
 </div></div>
 <div class="belt"><div class="wrap">${items.map((s,i)=>`<button data-node="${i}" data-system="${s.key}" aria-haspopup="dialog">${machine(s.key)}<span>${s.short}</span></button>`).join('')}</div></div>
 ${items.map((s,i)=>`<dialog class="node" aria-labelledby="unit-${i}"><button class="close-button" aria-label="Закрыть описание">×</button><div class="node-plate">${machine(s.key)}</div><div class="node-body"><div class="eyebrow">${s.short}</div><h2 id="unit-${i}">${nodes[i][0]}</h2><p>${nodes[i][1]}</p><div class="question"><b>Инженер уточнит</b><p>${nodes[i][2]}</p></div><div class="actions"><a class="button" href="/brief/?system=${s.key}">Добавить в задание</a><a class="text-link" href="/services/${s.key}/">Об услуге</a></div></div></dialog>`).join("")}</section>
-<section class="section wrap showcase" id="works"><div class="section-head"><h2>Реализованные проекты</h2><a class="text-link" href="/projects/">Все проекты</a></div>
+${priorityNavigation}<section class="section wrap showcase" id="works"><div class="section-head"><h2>Реализованные проекты</h2><a class="text-link" href="/projects/">Все проекты</a></div>
 <div class="showgrid"><div class="case-picker"><div class="eyebrow">Из практики команды</div>${order.map((p,i)=>`<button data-case="${i}" aria-pressed="${!i}">${p.title}</button>`).join('')}</div>
-<div aria-live="polite">${order.map((p,i)=>`<article data-story ${i?'hidden':''}><div class="story-photo">${photo(p.image,p.imageAlt,{sizes:'(min-width:760px) 60vw, 100vw'})}<span class="image-note">Иллюстрация</span></div><div><p>${['Чтобы прогреть высокий ангар, рассчитали систему воздушного отопления и установили тепловентиляторы.','Обновили оборудование станции, смонтировали модульную КНС и автоматизировали её работу.','В действующем торговом центре смонтировали общеобменную и технологическую вентиляцию ресторана, подключили воду и провели пусконаладку.'][i]}</p><a class="text-link" href="/projects/${p.key}/">Подробнее о проекте</a></div></article>`).join('')}</div></div></section>
+<div aria-live="polite">${order.map((p,i)=>`<article data-story ${i?'hidden':''}><div class="story-photo">${photo(p.image,p.imageAlt,{sizes:'(min-width:760px) 60vw, 100vw'})}${p.publishedPhoto?'':'<span class="image-note">Иллюстрация</span>'}</div><div><p>${p.intro}</p><a class="text-link" href="/projects/${p.key}/">Подробнее о проекте</a></div></article>`).join('')}</div></div></section>
 <section class="toolbay"><div class="wrap tool-inner"><div><div class="eyebrow">Инструмент инженера</div><h2>Как размер канала меняет скорость воздуха?</h2><p>Измените диаметр круглого воздуховода при постоянном расходе 1 080 м³/ч.</p><a class="button" href="/calculator/?diameter=400" data-go>Сравнить сечения</a></div>
 <div class="instrument"><div class="cross"><div class="circle"></div></div><div class="measure"><span>Скорость воздуха</span><strong data-speed>2,39 м/с</strong><label for="diam">Диаметр <output for="diam">400 мм</output></label><input id="diam" type="range" min="160" max="630" step="10" value="400"></div></div></div></section>`}
 export function briefPage(){

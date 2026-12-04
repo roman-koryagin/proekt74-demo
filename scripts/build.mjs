@@ -3,12 +3,20 @@ import {studio,mark,machine,icon,briefPage} from "./studio.mjs";
 import { mkdir, writeFile, cp } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { brand, services, sectors, projects, stages, commonQuestions } from "../src/content.mjs";
+import { deliveryProjects, priorityServices } from "../src/service-detail.mjs";
+import { priorityNavigation, priorityPage } from "./service-pages.mjs";
+
+const priorityByKey = new Map(priorityServices.map((service) => [service.key, service]));
+const serviceDirectory = [...priorityServices, ...services.filter(({ key }) => !priorityByKey.has(key))];
+const allProjects = [...projects, ...deliveryProjects];
 
 const dist = resolve("dist");
 const origin = process.env.PROEKT74_ORIGIN || "https://proekt74-engineering-demo.starry-clock-7392.chatgpt.site";
 const media = {
   hero: [1500, 1000], restaurant: [1500, 1000], industrial: [1500, 1000],
   water: [1500, 1000], home: [1500, 1000], ventilation: [1500, 1000],
+  "project-iampho": [1024, 768, 620], "project-plov": [616, 544, 616],
+  "project-cosmos": [1250, 703, 620], "project-vert": [1250, 812, 620],
 };
 
 const h = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -16,17 +24,18 @@ const h = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<"
 const serviceUrl = (key) => `/services/${key}/`;
 const sectorUrl = (key) => `/objects/${key}/`;
 const projectUrl = (key) => `/projects/${key}/`;
-const serviceFor = (key) => services.find((s) => s.key === key);
+const serviceFor = (key) => serviceDirectory.find((s) => s.key === key);
 const sectorFor = (key) => sectors.find((s) => s.key === key);
-const projectFor = (key) => projects.find((p) => p.key === key);
+const projectFor = (key) => allProjects.find((p) => p.key === key);
 const src = (name, variant = "") => `/media/${name}${variant}.webp`;
 const navItems = [
   ["Услуги", "/services/"], ["Объекты", "/objects/"], ["Проекты", "/projects/"], ["Калькулятор", "/calculator/"],
 ];
 
 function photo(name, alt, { eager = false, sizes = "(min-width: 1000px) 50vw, 100vw", className = "" } = {}) {
-  const [width, height] = media[name];
-  return `<img class="${h(className)}" src="${src(name)}" srcset="${src(name, "-sm")} 680w, ${src(name)} 1500w" sizes="${h(sizes)}" alt="${h(alt)}" width="${width}" height="${height}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}>`;
+  const [width, height, small = 680] = media[name];
+  const responsive = small < width ? ` srcset="${src(name, "-sm")} ${small}w, ${src(name)} ${width}w" sizes="${h(sizes)}"` : "";
+  return `<img class="${h(className)}" src="${src(name)}"${responsive} alt="${h(alt)}" width="${width}" height="${height}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}>`;
 }
 
 const brandMark=mark;
@@ -56,7 +65,7 @@ function footer() {
   return `<footer class="footer">
     <div class="wrap footer-grid">
       <div>${brandMark()}<p>Энергоэффективные технологии 74<br>Проектирование и монтаж</p></div>
-      <div class="footer-links"><strong>Системы</strong>${services.map((s) => `<a href="${serviceUrl(s.key)}">${h(s.title)}</a>`).join("")}</div>
+      <div class="footer-links"><strong>Системы</strong>${serviceDirectory.filter(({key})=>key!=="restaurant-ventilation").map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div>
       <div class="footer-links"><strong>Компания</strong><a href="/brief/">Задание для инженера</a><a href="/projects/">Выполненные работы</a><a href="/partners/">Партнёрам</a><a href="/calculator/">Калькулятор воздуховода</a><a href="/contacts/">Контакты</a></div>
       <div class="footer-links"><strong>${brand.city}</strong><a href="tel:${brand.tel}">${brand.phone}</a><a href="mailto:${brand.email}">${brand.email}</a></div>
     </div>
@@ -65,7 +74,7 @@ function footer() {
 }
 
 function requestDialog() {
-  const opts = services.map((s) => `<option value="${s.key}">${h(s.title)}</option>`).join("");
+  const opts = serviceDirectory.map((s) => `<option value="${s.key}">${h(s.short)}</option>`).join("");
   const objects = sectors.map((s) => `<option value="${s.key}">${h(s.title)}</option>`).join("");
   return `<dialog id="request-dialog" aria-labelledby="request-title">
     <div class="dialog-body">
@@ -111,8 +120,10 @@ function layout(path, title, description, body, data = {}) {
   <link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/studio.css">
+  <link rel="stylesheet" href="/assets/service-pages.css">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script type="module" src="/assets/app.js"></script>
+  ${priorityByKey.has(data.service) && path.startsWith('/services/') ? '<script type="module" src="/assets/service-pages.js"></script>' : ''}
   <title>${h(title)}</title>
 </head>
 <body data-page-service="${h(data.service)}" data-page-sector="${h(data.sector)}">
@@ -140,7 +151,7 @@ function bigCta({ service = "", sector = "", type = "estimate", title = "Обс�
 
 function caseCard(p) {
   return `<article class="case-card" data-project data-systems="${p.services.join(" ")}" data-reveal>
-    <a class="case-image-link" href="${projectUrl(p.key)}" tabindex="-1" aria-hidden="true">${photo(p.image, "", {sizes:"(min-width: 1020px) 33vw, (min-width: 670px) 50vw, 100vw"})}<span class="image-note">Иллюстрация</span></a>
+    <a class="case-image-link" href="${projectUrl(p.key)}" tabindex="-1" aria-hidden="true">${photo(p.image, "", {sizes:"(min-width: 1020px) 33vw, (min-width: 670px) 50vw, 100vw"})}${p.publishedPhoto ? '' : '<span class="image-note">Иллюстрация</span>'}</a>
     <div class="case-copy"><p class="label">${h(p.type)}${p.location ? ` / ${h(p.location.split(",")[0])}` : ""}</p><h3><a href="${projectUrl(p.key)}">${h(p.title)}</a></h3><p>${h(p.intro)}</p></div>
   </article>`;
 }
@@ -164,8 +175,8 @@ function sectorCards(items) {
 
 function serviceList(items) {
   return `<div class="service-list">${items.map((s) => `<article class="service-row" data-reveal>
-    ${s.key==="engineering"?icon("layers"):machine(s.key)}
-    <h3><a href="${serviceUrl(s.key)}">${h(s.title)}</a></h3><p>${h(s.summary)}</p><a class="text-link" href="${serviceUrl(s.key)}" aria-label="Подробнее: ${h(s.title)}">Подробнее</a>
+    ${s.key==="engineering"?icon("layers"):machine(s.equipment || s.key)}
+    <h3><a href="${serviceUrl(s.key)}">${h(s.short)}</a></h3><p>${h(s.summary)}</p><a class="text-link" href="${serviceUrl(s.key)}" aria-label="Подробнее: ${h(s.short)}">Подробнее</a>
   </article>`).join("")}</div>`;
 }
 
@@ -182,22 +193,22 @@ function faq(questions) {
   </section>`;
 }
 
-function innerHero({title, intro, picture, alt, pathParts, label, action = "", unit=""}) {
+function innerHero({title, intro, picture, alt, pathParts, label, action = "", unit="", publishedPhoto = false}) {
   return `<section class="inner-hero${picture ? " has-image" : ""}">
     <div class="wrap">${crumbs(pathParts)}<div class="inner-hero-grid">
       <div class="inner-hero-copy">${label ? `<p class="label">${h(label)}</p>` : ""}<h1>${h(title)}</h1><p>${h(intro)}</p>${action ? `<div class="actions">${action}</div>` : ""}</div>
-      ${unit && unit!=="engineering" ? `<figure class="unit-hero">${machine(unit)}<figcaption>Иллюстрация оборудования</figcaption></figure>` : picture ? `<figure>${photo(picture, alt, {eager:true})}<figcaption class="image-note">Иллюстрация</figcaption></figure>` : ""}
+      ${unit && unit!=="engineering" ? `<figure class="unit-hero">${machine(unit)}<figcaption>Иллюстрация оборудования</figcaption></figure>` : picture ? `<figure>${photo(picture, alt, {eager:true})}${publishedPhoto ? '' : '<figcaption class="image-note">Иллюстрация</figcaption>'}</figure>` : ""}
     </div></div></section>`;
 }
 
 function home(){
-return studio(photo)+`<section class="section wrap" id="objects">${sectionHead("Объекты","Выберите тип здания, чтобы посмотреть состав работ и примеры.")}${sectorCards(sectors)}</section>
+return studio(photo,priorityNavigation(priorityServices,h))+`<section class="section wrap" id="objects">${sectionHead("Объекты","Выберите тип здания, чтобы посмотреть состав работ и примеры.")}${sectorCards(sectors)}</section>
 <div class="proof"><div class="wrap proof-grid"><div><strong>950+</strong><span>проектов по данным компании</span></div><div><strong>10+ лет</strong><span>работы с инженерными сетями</span></div><div><strong>Одна команда</strong><span>проект и монтаж</span></div></div></div>`+processSection()+faq(commonQuestions)+bigCta()
 }
 
 function servicesIndex() {
   return innerHero({title:"Инженерные услуги", intro:"От одного раздела до комплексного проекта с монтажом. Выберите систему, с которой нужно начать.", pathParts:[["Услуги"]], action:request()})
-    + `<section class="section wrap">${serviceList(services)}</section>` + processSection() + bigCta();
+    + `<section class="section wrap">${serviceList(serviceDirectory)}</section>` + processSection() + bigCta();
 }
 
 function servicePage(s) {
@@ -231,18 +242,18 @@ function sectorPage(s) {
 }
 
 function casesIndex() {
-  const options = [["all","Все"],...services.slice(0,4).map((s) => [s.key,s.short])];
+  const options = [["all","Все"],...serviceDirectory.filter((s)=>allProjects.some((p)=>p.services.includes(s.key))).map((s) => [s.key,s.short])];
   return innerHero({title:"Выполненные работы", intro:"Проекты для коммерческих, производственных объектов и инженерной инфраструктуры.", pathParts:[["Проекты"]]})
     + `<section class="section wrap projects-directory" data-projects>
       <div class="filters" aria-label="Фильтр по системам">${options.map(([key,label],i) => `<button type="button" data-filter="${key}" aria-pressed="${i===0}">${h(label)}</button>`).join("")}</div>
       <p class="sr-only" aria-live="polite" data-filter-count></p>
-      <div class="case-grid">${projects.map(caseCard).join("")}</div>
+      <div class="case-grid">${allProjects.map(caseCard).join("")}</div>
     </section>` + bigCta();
 }
 
 function casePage(p) {
-  const related = projects.filter((x) => x.key !== p.key);
-  return innerHero({title:p.title, intro:p.intro, picture:p.image, alt:p.imageAlt, pathParts:[["Проекты","/projects/"],[p.title]], label:[p.type,p.location].filter(Boolean).join(" / "), action:request("Обсудить похожий объект",{service:p.services[0],sector:p.sector})})
+  const related = allProjects.filter((x) => x.key !== p.key).sort((a,b)=>Number(b.services.some((key)=>p.services.includes(key)))-Number(a.services.some((key)=>p.services.includes(key)))).slice(0,3);
+  return innerHero({title:p.title, intro:p.intro, picture:p.image, alt:p.imageAlt, publishedPhoto:p.publishedPhoto, pathParts:[["Проекты","/projects/"],[p.title]], label:[p.type,p.location].filter(Boolean).join(" / "), action:request("Обсудить похожий объект",{service:p.services[0],sector:p.sector})})
     + `<section class="section wrap case-detail"><div class="case-detail-title" data-reveal><h2>О проекте</h2><div class="case-tags">${p.services.map(serviceFor).map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div></div>
       <div class="case-story">
         <article data-reveal><h3>Задача</h3><p>${h(p.objective)}</p></article>
@@ -316,11 +327,15 @@ function page(path, title, description, content, data) {
 }
 page("/", `${brand.name} — инженерные системы`, "Проектирование и монтаж вентиляции, отопления, водоснабжения и канализации для домов, бизнеса и производства.", home());
 page("/services/", `Инженерные услуги — ${brand.name}`, "Проектирование и монтаж инженерных сетей. Услуги по вентиляции, отоплению, воде и канализации.", servicesIndex());
-for (const s of services) page(serviceUrl(s.key), `${s.title} — ${brand.name}`, s.intro, servicePage(s), {service:s.key});
+for (const s of serviceDirectory) {
+  const related = ["heating", "heat-supply", "itp"].includes(s.key) ? ["heating", "heat-supply", "itp"] : ["ventilation", "restaurant-ventilation", "air-conditioning"];
+  const content = priorityByKey.has(s.key) ? priorityPage(s, { h, crumbs, request, photo, projectFor, faq, button, related: related.filter(key=>key!==s.key).map(serviceFor) }) : servicePage(s);
+  page(serviceUrl(s.key), `${s.title} в Челябинске — ${brand.name}`, s.intro, content, {service:s.key});
+}
 page("/objects/", `Типы объектов — ${brand.name}`, "Инженерные системы для частных домов, коммерческих и промышленных объектов.", sectorsIndex());
 for (const s of sectors) page(sectorUrl(s.key), `${s.title} — ${brand.name}`, s.intro, sectorPage(s), {sector:s.key});
 page("/projects/", `Выполненные работы — ${brand.name}`, "Кейсы по вентиляции, отоплению, водоснабжению и канализации.", casesIndex());
-for (const p of projects) page(projectUrl(p.key), `${p.title} — ${brand.name}`, p.intro, casePage(p), {service:p.services[0],sector:p.sector});
+for (const p of allProjects) page(projectUrl(p.key), `${p.title} — ${brand.name}`, p.intro, casePage(p), {service:p.services[0],sector:p.sector});
 page("/calculator/", `Калькулятор воздуховода — ${brand.name}`, "Предварительный расчёт средней скорости и площади внутреннего сечения воздуховода.", calculatorPage(), {service:"ventilation"});
 page("/partners/", `Архитекторам и генподрядчикам — ${brand.name}`, "Сотрудничество по инженерным разделам, проектированию и монтажу.", partnersPage());
 page("/brief/", "Задание для инженера — Проект 74", "Подготовьте исходные данные для проектирования и монтажа инженерных систем.", briefPage());
