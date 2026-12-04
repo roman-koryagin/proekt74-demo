@@ -204,7 +204,7 @@ function setupRequest() {
     selectValue(sector,trigger.dataset.sector || document.body.dataset.pageSector);
     const type = trigger.dataset.request;
     title.textContent = type === "partner" ? "Обсудить сотрудничество" : type === "calculator" ? "Обсудить результат" : type==="brief"||trigger.textContent==="Обсудить проект"?"Обсудить проект":"Получить расчёт";
-    details.textContent = type === "calculator" ? latestCalculation || "" : type==='brief' ? document.querySelector('.document').textContent : "";
+    details.textContent = type === "calculator" ? latestCalculation || "" : type==='brief' ? document.querySelector('.document').textContent : trigger.dataset.requestNote || "";
     for(const field of [sector,service])field.disabled=type==='brief';
     details.hidden = !details.textContent;
     dialog.showModal();
