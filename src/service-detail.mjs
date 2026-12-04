@@ -26,6 +26,24 @@ export const deliveryProjects = [
     outcome: 'Смонтированы тепловой пункт и внутреннее отопление, подведены наружные сети.',
     services: ['heating', 'heat-supply', 'itp'], sector: 'business',
   },
+  {
+    key: 'spirit-fitness', title: 'Фитнес-клуб Spirit Fitness', type: 'Спортивный объект', location: '',
+    publishedPhoto: true, image: 'project-spirit', imageAlt: 'Велотренажёры в зале клуба Spirit Fitness из портфолио компании',
+    intro: 'Монтаж водоснабжения, водоотведения и теплогенераторной установки.',
+    objective: 'Оснастить фитнес-клуб инженерным оборудованием по согласованному объёму.',
+    works: ['Монтаж водоснабжения и водоотведения', 'Монтаж теплогенераторной установки', 'Комплектация инженерным оборудованием'],
+    outcome: 'Сети смонтированы. В портфолио компании указана общая площадь проекта более 6 000 м².',
+    services: ['water', 'drainage', 'heating'], sector: 'business',
+  },
+  {
+    key: 'slava-mall', title: 'Торговый центр «Слава»', type: 'Торговый центр', location: 'Копейск',
+    publishedPhoto: true, image: 'project-slava', imageAlt: 'Торговый центр «Слава» в Копейске из портфолио компании',
+    intro: 'Реконструкция внутренних сетей водоотведения действующего торгового центра.',
+    objective: 'Устранить частые сбои в действующих сетях водоотведения.',
+    works: ['Реконструкция технологической и ливневой канализации', 'Комплектация инженерными материалами'],
+    outcome: 'Внутренние сети водоотведения реконструированы.',
+    services: ['drainage'], sector: 'business',
+  },
 ];
 
 // Slugs are shared by navigation, lead forms and campaign landing links.
