@@ -1,23 +1,22 @@
-import {services,projects} from '../src/content.mjs'
+import {services} from '../src/content.mjs'
 const items=services.slice(0,4)
 const paths={pin:"M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",doc:"M6 2.5h8l4.5 4.7V21H5V2.5h1Zm7.5 0V8h5M8.5 12h6M8.5 16h4",layers:"M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5",cube:"M12 2 2 7.5v9L12 22l10-5.5v-9L12 2Zm0 20v-10M2 7.5l10 5 10-5M7 5l10 5v4",home:"M2 11 12 2l10 9M5 9v12h14V9M10 21v-7h4v7",industry:"M2 21V10l6-4v5l6-4v4l3-1 1-7h3l1 18H2Zm4-5h2m3 0h2m3 0h2",business:"M4 21h16M6 21V3h12v18M9 7h1m4 0h1M9 11h1m4 0h1m-5 10v-5h4v5"}
 export const icon=k=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
-export const mark=()=>`<a class="brand" href="/" aria-label="Проект 74, Энергоэффективные технологии — главная"><img src="/media/pipes.svg" alt="" width="48" height="44"><span>ПРОЕКТ<b>74</b></span></a>`
+export const mark=()=>`<a class="brand" href="/" aria-label="Проект 74, Энергоэффективные технологии — главная"><img src="/media/proekt74-logo.png" alt="" width="58" height="50"><span>Энергоэффективные<br>технологии <b>74</b></span></a>`
 export const machine=k=>`<div class="machine m-${k}" aria-hidden="true"></div>`
 const nodes=[['Приточная установка','Очищает и подаёт наружный воздух. Воздуховоды распределяют его по помещениям.','Сколько человек бывает в помещении и какое оборудование работает одновременно?'],['Тепловой пункт','Передаёт тепло в систему отопления здания. По трубам теплоноситель поступает к отопительным приборам.','Какой источник тепла доступен и как здание используют зимой?'],['Насосная установка','Поддерживает давление в сети, когда воду одновременно расходуют в нескольких точках.','Где находится ввод воды и какие приборы нужно подключить?'],['Канализационная насосная станция','Перекачивает стоки там, где их нельзя отвести самотёком. Необходимость станции зависит от высоты выпуска и точки подключения.','Где расположен выпуск канализации и известна ли его высотная отметка?']]
-export function studio(photo,priorityNavigation){
-const order=[projects[0],projects[1],projects[2]]
-return `<section class="studio" data-studio>
+export function studio(){
+return `<section class="studio" id="engineering-model" data-studio>
 <div class="wrap stage">
 <div class="intro">
-<div class="eyebrow">${icon("pin")}Челябинск и область</div>
-<h1>Инженерные<br>системы<span>.</span></h1>
-<p>Проектируем и монтируем вентиляцию, кондиционирование и теплоснабжение. Работаем с отдельными помещениями, домами, коммерческими и промышленными зданиями.</p>
-<div class="actions"><a class="button" href="/contacts/" data-request="estimate">Запросить расчёт</a><a class="button button-outline" href="/brief/">${icon("doc")}Собрать задание</a></div>
+<div class="eyebrow">${icon("layers")} Интерактивная схема</div>
+<h2>Как устроена<br>инженерия здания</h2>
+<p>Откройте узел на разрезе или переключитесь на 3D-схему и посмотрите, как проходят воздуховоды, отопление, вода и канализация.</p>
+<div class="actions"><a class="button button-outline" href="/brief/">${icon("doc")}Собрать задание</a></div>
 </div>
 <div class="drawing">
 <div class="switch" role="group" aria-label="Вид здания"><button data-view="cut" aria-pressed="true">${icon('layers')}Разрез</button><button data-view="model" aria-pressed="false">${icon('cube')}3D-схема</button></div>
-<div class="render"><img src="/media/section.webp" srcset="/media/section-sm.webp 840w, /media/section.webp 1536w" sizes="(max-width:760px) 95vw, 56vw" alt="Разрез двухэтажного здания с вентиляцией на кровле и открытыми инженерными сетями" width="1536" height="1024" fetchpriority="high">
+<div class="render"><img src="/media/section.webp" srcset="/media/section-sm.webp 840w, /media/section.webp 1536w" sizes="(max-width:760px) 95vw, 56vw" alt="Разрез двухэтажного здания с вентиляцией на кровле и открытыми инженерными сетями" width="1536" height="1024" loading="lazy" decoding="async">
 <svg viewBox="0 0 850 567" class="axes" aria-hidden="true"><path d="M12 159V79M839 149V7M12 113 839 25M4 122 21 104M830 34 848 15M170 521v35M830 461v33M170 539 830 475M160 549l19-20m640-44 21-21"/></svg>
 ${items.map((s,i)=>`<button class="pin" data-node="${i}" aria-haspopup="dialog" aria-label="${s.short} на разрезе"><span>${s.short}</span></button>`).join('')}</div>
 <div class="model" hidden><canvas tabindex="0" role="img" aria-label="Объёмная схема здания. Для поворота используйте клавиши влево и вправо."></canvas><div class="model-controls"><button data-turn="-1" aria-label="Повернуть влево">↶</button><button data-turn="1" aria-label="Повернуть вправо">↷</button><button data-split aria-pressed="false">Разнести этажи</button><button data-pause>Пауза</button></div></div>
@@ -25,9 +24,6 @@ ${items.map((s,i)=>`<button class="pin" data-node="${i}" aria-haspopup="dialog" 
 </div></div>
 <div class="belt"><div class="wrap">${items.map((s,i)=>`<button data-node="${i}" data-system="${s.key}" aria-haspopup="dialog">${machine(s.key)}<span>${s.short}</span></button>`).join('')}</div></div>
 ${items.map((s,i)=>`<dialog class="node" aria-labelledby="unit-${i}"><button class="close-button" aria-label="Закрыть описание">×</button><div class="node-plate">${machine(s.key)}</div><div class="node-body"><div class="eyebrow">${s.short}</div><h2 id="unit-${i}">${nodes[i][0]}</h2><p>${nodes[i][1]}</p><div class="question"><b>Инженер уточнит</b><p>${nodes[i][2]}</p></div><div class="actions"><a class="button" href="/brief/?system=${s.key}">Добавить в задание</a><a class="text-link" href="/services/${s.key}/">Об услуге</a></div></div></dialog>`).join("")}</section>
-${priorityNavigation}<section class="section wrap showcase" id="works"><div class="section-head"><h2>Реализованные проекты</h2><a class="text-link" href="/projects/">Все проекты</a></div>
-<div class="showgrid"><div class="case-picker"><div class="eyebrow">Из практики команды</div>${order.map((p,i)=>`<button data-case="${i}" aria-pressed="${!i}">${p.title}</button>`).join('')}</div>
-<div aria-live="polite">${order.map((p,i)=>`<article data-story ${i?'hidden':''}><div class="story-photo">${photo(p.image,p.imageAlt,{sizes:'(min-width:760px) 60vw, 100vw'})}${p.publishedPhoto?'':'<span class="image-note">Иллюстрация</span>'}</div><div><p>${p.intro}</p><a class="text-link" href="/projects/${p.key}/">Подробнее о проекте</a></div></article>`).join('')}</div></div></section>
 <section class="toolbay"><div class="wrap tool-inner"><div><div class="eyebrow">Инструмент инженера</div><h2>Как размер канала меняет скорость воздуха?</h2><p>Измените диаметр круглого воздуховода при постоянном расходе 1 080 м³/ч.</p><a class="button" href="/calculator/?diameter=400" data-go>Сравнить сечения</a></div>
 <div class="instrument"><div class="cross"><div class="circle"></div></div><div class="measure"><span>Скорость воздуха</span><strong data-speed>2,39 м/с</strong><label for="diam">Диаметр <output for="diam">400 мм</output></label><input id="diam" type="range" min="160" max="630" step="10" value="400"></div></div></div></section>`}
 export function briefPage(){

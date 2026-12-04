@@ -7,7 +7,7 @@ export function priorityNavigation(services, h) {
   </section>`;
 }
 
-export function priorityPage(service, { h, crumbs, request, photo, projectFor, faq, button, related }) {
+export function priorityPage(service, { h, crumbs, request, photo, projectFor, faq, button, related, certificates }) {
   const list = (items) => `<ul>${items.map((item) => `<li>${h(item)}</li>`).join('')}</ul>`;
   const [first] = service.objects;
   const primaryCase = projectFor(service.projects[0]);
@@ -62,6 +62,6 @@ export function priorityPage(service, { h, crumbs, request, photo, projectFor, f
     <div><h2>Что влияет на стоимость</h2><p>Для предварительной оценки достаточно плана и описания задачи. По ним инженер уточнит, какой состав работ нужно посчитать.</p>${request('Получить предварительную оценку',{service:service.key})}</div>
     ${list(service.factors)}
   </div></section>
-  ${calculator}${faq(service.faq)}
+  ${calculator}${certificates}${faq(service.faq)}
   <section class="section wrap service-section service-related"><div class="section-head"><h2>Смежные услуги</h2></div><div class="priority-links">${related.map(item=>`<a href="/services/${item.key}/"><strong>${h(item.short)}</strong><span>${h(item.summary)}</span></a>`).join('')}</div></section>`;
 }

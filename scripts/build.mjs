@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { brand, services, sectors, projects, stages, commonQuestions } from "../src/content.mjs";
 import { deliveryProjects, priorityServices } from "../src/service-detail.mjs";
 import { priorityNavigation, priorityPage } from "./service-pages.mjs";
+import { projectCover, portfolioShowcase, equipmentDocuments } from "./portfolio.mjs";
 
 const priorityByKey = new Map(priorityServices.map((service) => [service.key, service]));
 const serviceDirectory = [...priorityServices, ...services.filter(({ key }) => !priorityByKey.has(key))];
@@ -17,6 +18,7 @@ const media = {
   water: [1500, 1000], home: [1500, 1000], ventilation: [1500, 1000],
   "project-iampho": [1024, 768, 620], "project-plov": [616, 544, 616],
   "project-cosmos": [1250, 703, 620], "project-vert": [1250, 812, 620],
+  "project-slava": [1200, 675, 620], "project-spirit": [1250, 938, 620],
 };
 
 const h = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -66,7 +68,7 @@ function footer() {
     <div class="wrap footer-grid">
       <div>${brandMark()}<p>Энергоэффективные технологии 74<br>Проектирование и монтаж</p></div>
       <div class="footer-links"><strong>Системы</strong>${serviceDirectory.filter(({key})=>key!=="restaurant-ventilation").map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div>
-      <div class="footer-links"><strong>Компания</strong><a href="/brief/">Задание для инженера</a><a href="/projects/">Выполненные работы</a><a href="/partners/">Партнёрам</a><a href="/calculator/">Калькулятор воздуховода</a><a href="/contacts/">Контакты</a></div>
+      <div class="footer-links"><strong>Компания</strong><a href="/brief/">Задание для инженера</a><a href="/projects/">Выполненные работы</a><a href="/partners/">Партнёрам</a><a href="/calculator/">Калькулятор воздуховода</a><a href="/#certificates">Сертификаты</a><a href="/contacts/">Контакты</a></div>
       <div class="footer-links"><strong>${brand.city}</strong><a href="tel:${brand.tel}">${brand.phone}</a><a href="mailto:${brand.email}">${brand.email}</a></div>
     </div>
     <div class="wrap footer-end"><small>Версия сайта для согласования</small><a href="https://xn---74-qddzwgiv.xn--p1ai/" rel="external">Действующий сайт</a></div>
@@ -116,13 +118,15 @@ function layout(path, title, description, body, data = {}) {
   <meta property="og:title" content="${h(title)}">
   <meta property="og:description" content="${h(description)}">
   <link rel="canonical" href="${h(origin + path)}">
-  <link rel="icon" href="/media/pipes.svg" type="image/svg+xml">
+  <link rel="icon" href="/media/proekt74-logo.png" type="image/png">
   <link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/studio.css">
   <link rel="stylesheet" href="/assets/service-pages.css">
+  <link rel="stylesheet" href="/assets/portfolio.css">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script type="module" src="/assets/app.js"></script>
+  ${path === '/' ? '<script type="module" src="/assets/portfolio.js"></script>' : ''}
   ${priorityByKey.has(data.service) && path.startsWith('/services/') ? '<script type="module" src="/assets/service-pages.js"></script>' : ''}
   <title>${h(title)}</title>
 </head>
@@ -202,7 +206,10 @@ function innerHero({title, intro, picture, alt, pathParts, label, action = "", u
 }
 
 function home(){
-return studio(photo,priorityNavigation(priorityServices,h))+`<section class="section wrap" id="objects">${sectionHead("Объекты","Выберите тип здания, чтобы посмотреть состав работ и примеры.")}${sectorCards(sectors)}</section>
+  const featuredProjects = ['iampho','spirit-fitness','vert-spa','cosmos-hotel'].map(projectFor);
+  return projectCover({ photo, h, projectFor, request })+priorityNavigation(priorityServices,h)
+    +portfolioShowcase({ items:featuredProjects, h, photo })+equipmentDocuments({ request })+studio()
+    +`<section class="section wrap" id="objects">${sectionHead("Объекты","Выберите тип здания, чтобы посмотреть состав работ и примеры.")}${sectorCards(sectors)}</section>
 <div class="proof"><div class="wrap proof-grid"><div><strong>950+</strong><span>проектов по данным компании</span></div><div><strong>10+ лет</strong><span>работы с инженерными сетями</span></div><div><strong>Одна команда</strong><span>проект и монтаж</span></div></div></div>`+processSection()+faq(commonQuestions)+bigCta()
 }
 
@@ -254,11 +261,11 @@ function casesIndex() {
 function casePage(p) {
   const related = allProjects.filter((x) => x.key !== p.key).sort((a,b)=>Number(b.services.some((key)=>p.services.includes(key)))-Number(a.services.some((key)=>p.services.includes(key)))).slice(0,3);
   return innerHero({title:p.title, intro:p.intro, picture:p.image, alt:p.imageAlt, publishedPhoto:p.publishedPhoto, pathParts:[["Проекты","/projects/"],[p.title]], label:[p.type,p.location].filter(Boolean).join(" / "), action:request("Обсудить похожий объект",{service:p.services[0],sector:p.sector})})
-    + `<section class="section wrap case-detail"><div class="case-detail-title" data-reveal><h2>О проекте</h2><div class="case-tags">${p.services.map(serviceFor).map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div></div>
+    + `<section class="section wrap case-detail case-dossier"><div class="case-detail-title"><h2>О проекте</h2><dl class="case-facts"><div><dt>Тип объекта</dt><dd>${h(p.type)}</dd></div>${p.location ? `<div><dt>Где выполнены работы</dt><dd>${h(p.location)}</dd></div>` : ''}</dl><div class="case-tags">${p.services.map(serviceFor).map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div></div>
       <div class="case-story">
-        <article data-reveal><h3>Задача</h3><p>${h(p.objective)}</p></article>
-        <article data-reveal><h3>Работы</h3><ul>${p.works.map((v)=>`<li>${h(v)}</li>`).join("")}</ul></article>
-        <article data-reveal><h3>Результат</h3><p>${h(p.outcome)}</p></article>
+        <article><h3>Задача</h3><p>${h(p.objective)}</p></article>
+        <article><h3>Работы команды</h3><ul>${p.works.map((v)=>`<li>${h(v)}</li>`).join("")}</ul></article>
+        <article><h3>Результат</h3><p>${h(p.outcome)}</p></article>
       </div>
       <a class="text-link" href="${brand.original}keys" rel="external">Источник описания работ</a>
     </section>`
@@ -329,7 +336,7 @@ page("/", `${brand.name} — инженерные системы`, "Проект
 page("/services/", `Инженерные услуги — ${brand.name}`, "Проектирование и монтаж инженерных сетей. Услуги по вентиляции, отоплению, воде и канализации.", servicesIndex());
 for (const s of serviceDirectory) {
   const related = ["heating", "heat-supply", "itp"].includes(s.key) ? ["heating", "heat-supply", "itp"] : ["ventilation", "restaurant-ventilation", "air-conditioning"];
-  const content = priorityByKey.has(s.key) ? priorityPage(s, { h, crumbs, request, photo, projectFor, faq, button, related: related.filter(key=>key!==s.key).map(serviceFor) }) : servicePage(s);
+  const content = priorityByKey.has(s.key) ? priorityPage(s, { h, crumbs, request, photo, projectFor, faq, button, related: related.filter(key=>key!==s.key).map(serviceFor), certificates: ['ventilation','restaurant-ventilation'].includes(s.key) ? equipmentDocuments({ request }) : '' }) : servicePage(s);
   page(serviceUrl(s.key), `${s.title} в Челябинске — ${brand.name}`, s.intro, content, {service:s.key});
 }
 page("/objects/", `Типы объектов — ${brand.name}`, "Инженерные системы для частных домов, коммерческих и промышленных объектов.", sectorsIndex());
