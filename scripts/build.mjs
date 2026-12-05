@@ -1,4 +1,4 @@
-import {studio,mark,machine,icon,briefPage} from "./studio.mjs";
+import {mark,icon,briefPage} from "./studio.mjs";
 
 import { mkdir, writeFile, cp } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -6,7 +6,9 @@ import { brand, services, sectors, projects, stages, commonQuestions } from "../
 import { deliveryProjects, priorityServices } from "../src/service-detail.mjs";
 import { priorityNavigation, priorityPage } from "./service-pages.mjs";
 import { portfolioShowcase, equipmentDocuments } from "./portfolio.mjs";
-import { workshopHome, restaurantPage, iamPhoPage } from "./restaurant.mjs";
+import { workshopHome, interiorCoordination, restaurantPage, iamPhoPage } from "./restaurant.mjs";
+import { fieldTimeline, designerIntake } from "./field-work.mjs";
+import { calculatorPage } from "./calculator.mjs";
 
 const priorityByKey = new Map(priorityServices.map((service) => [service.key, service]));
 const serviceDirectory = [...priorityServices, ...services.filter(({ key }) => !priorityByKey.has(key))];
@@ -20,7 +22,7 @@ const media = {
   "project-iampho": [1024, 768, 620], "project-plov": [616, 544, 616],
   "project-cosmos": [1250, 703, 620], "project-vert": [1250, 812, 620],
   "project-slava": [1200, 675, 620], "project-spirit": [1250, 938, 620],
-  "design-model": [1024, 721, 670], "restaurant-reference": [1400, 1093, 670],
+  "ventilation-plan": [713, 565, 713], "restaurant-reference": [1400, 1093, 670],
 };
 
 const h = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -47,8 +49,8 @@ function button(label, href, style = "") {
   return `<a class="button ${h(style)}" href="${h(href)}">${h(label)}</a>`;
 }
 
-function request(label = "Получить расчёт", { service = "", sector = "", type = "estimate", style = "" } = {}) {
-  return `<a href="/contacts/" class="button ${h(style)}" data-request="${h(type)}" data-service="${h(service)}" data-sector="${h(sector)}">${h(label)}</a>`;
+function request(label = "Получить расчёт", { service = "", sector = "", type = "estimate", style = "", note = "" } = {}) {
+  return `<a href="/contacts/" class="button ${h(style)}" data-request="${h(type)}" data-service="${h(service)}" data-sector="${h(sector)}" data-request-note="${h(note)}">${h(label)}</a>`;
 }
 
 function header(path) {
@@ -70,7 +72,7 @@ function footer() {
     <div class="wrap footer-grid">
       <div>${brandMark()}<p>Энергоэффективные технологии 74<br>Проектирование и монтаж</p></div>
       <div class="footer-links"><strong>Системы</strong>${serviceDirectory.filter(({key})=>key!=="restaurant-ventilation").map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div>
-      <div class="footer-links"><strong>Компания</strong><a href="/brief/">Задание для инженера</a><a href="/projects/">Выполненные работы</a><a href="/partners/">Партнёрам</a><a href="/calculator/">Калькулятор воздуховода</a><a href="/#certificates">Сертификаты</a><a href="/contacts/">Контакты</a></div>
+      <div class="footer-links"><strong>Компания</strong><a href="/brief/">Задание для инженера</a><a href="/projects/">Выполненные работы</a><a href="/partners/#interior">Дизайнерам и архитекторам</a><a href="/calculator/">Калькулятор воздуховода</a><a href="/#certificates">Документы</a><a href="/contacts/">Контакты</a></div>
       <div class="footer-links"><strong>${brand.city}</strong><a href="tel:${brand.tel}">${brand.phone}</a><a href="mailto:${brand.email}">${brand.email}</a></div>
     </div>
     <div class="wrap footer-end"><small>Версия сайта для согласования</small><a href="https://xn---74-qddzwgiv.xn--p1ai/" rel="external">Действующий сайт</a></div>
@@ -80,24 +82,24 @@ function footer() {
 function requestDialog() {
   const opts = serviceDirectory.map((s) => `<option value="${s.key}">${h(s.short)}</option>`).join("");
   const objects = sectors.map((s) => `<option value="${s.key}">${h(s.title)}</option>`).join("");
-  return `<dialog id="request-dialog" aria-labelledby="request-title">
+  return `<dialog id="request-dialog" aria-labelledby="request-title" data-whatsapp="${brand.whatsapp}" data-email="${brand.email}">
     <div class="dialog-body">
-      <div class="dialog-heading"><div><h2 id="request-title">Обсудить объект</h2><p id="request-intro">Демонстрационная форма. Контактные данные остаются в браузере.</p></div>
+      <div class="dialog-heading"><div><h2 id="request-title">Обсудить объект</h2><p id="request-intro">Опишите задачу. Сообщение можно отправить в WhatsApp или по почте.</p></div>
         <button class="close-button" data-close-request type="button" aria-label="Закрыть форму">×</button></div>
       <form method="dialog" id="request-form">
-        <div class="form-pair"><label>Имя<input name="name" autocomplete="given-name" required maxlength="70" placeholder="Как к вам обращаться"></label>
-          <label>Телефон или почта<input name="contact" required maxlength="120" placeholder="+7 900 000-00-00"></label></div>
+        <div class="form-pair"><label>Имя <span class="optional">необязательно</span><input name="name" autocomplete="given-name" maxlength="70" placeholder="Как к вам обращаться"></label>
+          <label>Телефон или почта <span class="optional">для обратной связи</span><input name="contact" maxlength="120" placeholder="+7 900 000-00-00"></label></div>
         <div class="form-pair"><label>Инженерная система<select name="service"><option value="">Помогите определить</option>${opts}</select></label>
           <label>Тип объекта<select name="sector"><option value="">Выберите объект</option>${objects}<option value="other">Другой объект</option></select></label></div>
         <label>Что нужно сделать <span class="optional">необязательно</span><textarea rows="3" name="details" maxlength="700" placeholder="Город, площадь и коротко о задаче"></textarea></label>
         <p class="form-calculation" id="form-calculation" hidden></p>
-        <button type="submit" class="button form-submit">Собрать заявку</button>
+        <button type="submit" class="button form-submit">Подготовить сообщение</button>
       </form>
       <div id="request-success" class="request-success" hidden>
-        <h3 tabindex="-1">Черновик заявки готов</h3>
-        <p>Заявка осталась на устройстве. Вы можете сохранить её или открыть в почтовом приложении и отправить самостоятельно.</p>
+        <h3 tabindex="-1">Сообщение подготовлено</h3>
+        <p>Выберите, где отправить сообщение. План, фото или чертёж можно приложить там же.</p>
         <p id="request-summary"></p>
-        <div class="actions"><button type="button" class="button" data-save-request>Скачать заявку</button><a class="button button-outline" data-mail>Открыть в почте</a><button type="button" class="text-link" data-edit>Изменить</button></div>
+        <div class="actions"><a class="button" data-chat target="_blank" rel="noopener noreferrer">Открыть WhatsApp</a><a class="button button-outline" data-mail>Открыть в почте</a><button type="button" class="text-link" data-edit>Изменить</button><button type="button" class="text-link" data-save-request>Скачать текст</button></div>
       </div>
     </div>
   </dialog>`;
@@ -127,6 +129,8 @@ function layout(path, title, description, body, data = {}) {
   <link rel="stylesheet" href="/assets/service-pages.css">
   <link rel="stylesheet" href="/assets/portfolio.css">
   <link rel="stylesheet" href="/assets/restaurant.css">
+  <link rel="stylesheet" href="/assets/field-work.css">
+  ${["/","/partners/"].includes(path) ? '<script type="module" src="/assets/field-work.js"></script>' : ''}
   ${["/services/restaurant-ventilation/","/projects/iampho/"].includes(path) ? '<script type="module" src="/assets/restaurant.js"></script>' : ''}
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script type="module" src="/assets/app.js"></script>
@@ -158,9 +162,9 @@ function bigCta({ service = "", sector = "", type = "estimate", title = "Обс�
 }
 
 function caseCard(p) {
-  return `<article class="case-card" data-project data-systems="${p.services.join(" ")}" data-reveal>
-    <a class="case-image-link" href="${projectUrl(p.key)}" tabindex="-1" aria-hidden="true">${photo(p.image, "", {sizes:"(min-width: 1020px) 33vw, (min-width: 670px) 50vw, 100vw"})}${p.publishedPhoto ? '' : '<span class="image-note">Иллюстрация</span>'}</a>
-    <div class="case-copy"><p class="label">${h(p.type)}${p.location ? ` / ${h(p.location.split(",")[0])}` : ""}</p><h3><a href="${projectUrl(p.key)}">${h(p.title)}</a></h3><p>${h(p.intro)}</p></div>
+  return `<article class="case-card" data-project data-systems="${p.services.join(" ")}" data-sector="${h(p.sector)}" data-reveal>
+    ${p.publishedPhoto ? `<a class="case-image-link" href="${projectUrl(p.key)}" tabindex="-1" aria-hidden="true">${photo(p.image, "", {sizes:"(min-width: 1020px) 33vw, (min-width: 670px) 50vw, 100vw"})}</a>` : ""}
+    <div class="case-copy"><p class="label">${h(p.type)}${p.location ? ` / ${h(p.location.split(",")[0])}` : ""}</p><h3><a href="${projectUrl(p.key)}">${h(p.title)}</a></h3><p>${h(p.intro)}</p><ul class="case-system-labels" aria-label="Системы проекта">${p.services.map(key=>`<li>${h(serviceFor(key).short)}</li>`).join("")}</ul><a class="text-link case-open" href="${projectUrl(p.key)}">Что сделали<span class="sr-only"> — ${h(p.title)}</span></a></div>
   </article>`;
 }
 
@@ -183,7 +187,7 @@ function sectorCards(items) {
 
 function serviceList(items) {
   return `<div class="service-list">${items.map((s) => `<article class="service-row" data-reveal>
-    ${s.key==="engineering"?icon("layers"):machine(s.equipment || s.key)}
+    ${icon("layers")}
     <h3><a href="${serviceUrl(s.key)}">${h(s.short)}</a></h3><p>${h(s.summary)}</p><a class="text-link" href="${serviceUrl(s.key)}" aria-label="Подробнее: ${h(s.short)}">Подробнее</a>
   </article>`).join("")}</div>`;
 }
@@ -201,18 +205,18 @@ function faq(questions) {
   </section>`;
 }
 
-function innerHero({title, intro, picture, alt, pathParts, label, action = "", unit="", publishedPhoto = false}) {
+function innerHero({title, intro, picture, alt, pathParts, label, action = "", publishedPhoto = false}) {
   return `<section class="inner-hero${picture ? " has-image" : ""}">
     <div class="wrap">${crumbs(pathParts)}<div class="inner-hero-grid">
       <div class="inner-hero-copy">${label ? `<p class="label">${h(label)}</p>` : ""}<h1>${h(title)}</h1><p>${h(intro)}</p>${action ? `<div class="actions">${action}</div>` : ""}</div>
-      ${unit && unit!=="engineering" ? `<figure class="unit-hero">${machine(unit)}<figcaption>Иллюстрация оборудования</figcaption></figure>` : picture ? `<figure>${photo(picture, alt, {eager:true})}${publishedPhoto ? '' : '<figcaption class="image-note">Иллюстрация</figcaption>'}</figure>` : ""}
+      ${picture ? `<figure>${photo(picture, alt, {eager:true})}${publishedPhoto ? '' : '<figcaption class="image-note">Иллюстрация</figcaption>'}</figure>` : ""}
     </div></div></section>`;
 }
 
 function home(){
-  const featuredProjects = ['iampho','spirit-fitness','vert-spa','cosmos-hotel'].map(projectFor);
-  return workshopHome({ photo, brand })+priorityNavigation(priorityServices,h)
-    +portfolioShowcase({ items:featuredProjects, h, photo })+equipmentDocuments({ request })+studio()
+  const featuredProjects = ['iampho','plov-iz-love','slava-mall','cosmos-hotel'].map(projectFor);
+  return workshopHome({ photo, request })+fieldTimeline({ photo, h, projectFor })+interiorCoordination({ photo })
+    +portfolioShowcase({ items:featuredProjects, h, photo })+priorityNavigation(priorityServices,h)+equipmentDocuments({ request })
     +`<section class="section wrap" id="objects">${sectionHead("Объекты","Выберите тип здания, чтобы посмотреть состав работ и примеры.")}${sectorCards(sectors)}</section>
 <div class="proof"><div class="wrap proof-grid"><div><strong>950+</strong><span>проектов по данным компании</span></div><div><strong>10+ лет</strong><span>работы с инженерными сетями</span></div><div><strong>Одна команда</strong><span>проект и монтаж</span></div></div></div>`+processSection()+faq(commonQuestions)+bigCta()
 }
@@ -223,6 +227,7 @@ function servicesIndex() {
 }
 
 function servicePage(s) {
+  const example = s.projects.map(projectFor).find(project=>project.publishedPhoto);
   const brief = `<section class="section wrap">
     ${sectionHead("Состав работ","Окончательный объём согласуем после знакомства с объектом.")}
     <div class="scope-grid">
@@ -232,7 +237,7 @@ function servicePage(s) {
     </div>
   </section>`;
   return innerHero({
-    title:s.title, unit:s.key, intro:s.intro, picture:s.image, alt:s.imageAlt, pathParts:[["Услуги","/services/"],[s.short]],
+    title:s.title, intro:s.intro, picture:example?.image, alt:example?.imageAlt, publishedPhoto: Boolean(example), pathParts:[["Услуги","/services/"],[s.short]],
     label:"Проектирование и монтаж", action:button("Добавить в задание","/brief/?system="+s.key) + (s.key === "ventilation" ? button("Калькулятор воздуховода","/calculator/","button-outline") : ""),
   }) + brief + casesSection(s.projects.map(projectFor)) + faq([[s.question,s.answer], ...commonQuestions.slice(1)]) + bigCta({service:s.key});
 }
@@ -249,7 +254,7 @@ function sectorPage(s) {
       <div class="scope-grid">${s.priorities.map(([title, body]) => `<article data-reveal><h3>${h(title)}</h3><p>${h(body)}</p></article>`).join("")}</div>
       </section>
       <section class="section section-mist"><div class="wrap">${sectionHead("Подходящие услуги")}${serviceList(s.services.map(serviceFor))}</div></section>`
-    + casesSection(s.projects.map(projectFor)) + bigCta({sector:s.key});
+    + casesSection(allProjects.filter(project=>project.sector===s.key)) + bigCta({sector:s.key});
 }
 
 function casesIndex() {
@@ -257,14 +262,15 @@ function casesIndex() {
   return innerHero({title:"Выполненные работы", intro:"Проекты для коммерческих, производственных объектов и инженерной инфраструктуры.", pathParts:[["Проекты"]]})
     + `<section class="section wrap projects-directory" data-projects>
       <div class="filters" aria-label="Фильтр по системам">${options.map(([key,label],i) => `<button type="button" data-filter="${key}" aria-pressed="${i===0}">${h(label)}</button>`).join("")}</div>
-      <p class="sr-only" aria-live="polite" data-filter-count></p>
+      <div class="project-filter-meta"><label>Тип объекта <select data-project-sector><option value="all">Все объекты</option><option value="business">Бизнес и коммерция</option><option value="industry">Производство и инфраструктура</option></select></label><p role="status" data-filter-count>Показано проектов: ${allProjects.length}</p><button class="text-link" type="button" data-filter-reset hidden>Сбросить фильтры</button></div>
+      <p class="project-empty" data-project-empty hidden>По этому сочетанию проектов пока нет. Измените тип объекта или инженерную систему.</p>
       <div class="case-grid">${allProjects.map(caseCard).join("")}</div>
     </section>` + bigCta();
 }
 
 function casePage(p) {
   const related = allProjects.filter((x) => x.key !== p.key).sort((a,b)=>Number(b.services.some((key)=>p.services.includes(key)))-Number(a.services.some((key)=>p.services.includes(key)))).slice(0,3);
-  return innerHero({title:p.title, intro:p.intro, picture:p.image, alt:p.imageAlt, publishedPhoto:p.publishedPhoto, pathParts:[["Проекты","/projects/"],[p.title]], label:[p.type,p.location].filter(Boolean).join(" / "), action:request("Обсудить похожий объект",{service:p.services[0],sector:p.sector})})
+  return innerHero({title:p.title, intro:p.intro, picture:p.publishedPhoto ? p.image : "", alt:p.imageAlt, publishedPhoto:p.publishedPhoto, pathParts:[["Проекты","/projects/"],[p.title]], label:[p.type,p.location].filter(Boolean).join(" / "), action:request("Обсудить похожий объект",{service:p.services[0],sector:p.sector})})
     + `<section class="section wrap case-detail case-dossier"><div class="case-detail-title"><h2>О проекте</h2><dl class="case-facts"><div><dt>Тип объекта</dt><dd>${h(p.type)}</dd></div>${p.location ? `<div><dt>Где выполнены работы</dt><dd>${h(p.location)}</dd></div>` : ''}</dl><div class="case-tags">${p.services.map(serviceFor).map((s) => `<a href="${serviceUrl(s.key)}">${h(s.short)}</a>`).join("")}</div></div>
       <div class="case-story">
         <article><h3>Задача</h3><p>${h(p.objective)}</p></article>
@@ -276,48 +282,9 @@ function casePage(p) {
     + casesSection(related) + bigCta({service:p.services[0],sector:p.sector});
 }
 
-function calculatorPage() {
-  return innerHero({title:"Калькулятор воздуховода", intro:"Проверьте среднюю скорость при известных размерах канала или рассчитайте площадь сечения по расходу и скорости.", pathParts:[["Калькулятор"]]})
-    + `<section class="section wrap calc-section">
-      <div class="calc-grid" data-calculator>
-        <form class="calc-form" id="duct-form" novalidate>
-          <fieldset><legend>Что рассчитать</legend><div class="segments">
-            <label><input type="radio" name="mode" value="velocity" checked><span>Скорость воздуха</span></label>
-            <label><input type="radio" name="mode" value="area"><span>Площадь сечения</span></label>
-          </div></fieldset>
-          <div class="form-pair calc-flow"><label>Расход воздуха<input name="flow" id="calc-flow" type="text" inputmode="decimal" value="1080" autocomplete="off"></label>
-            <label>Единицы<select name="unit"><option value="m3h">м³/ч</option><option value="ls">л/с</option><option value="m3s">м³/с</option></select></label></div>
-          <fieldset data-calc-mode="velocity"><legend>Форма канала</legend><div class="segments">
-            <label><input type="radio" name="shape" value="rectangle" checked><span>Прямоугольный</span></label>
-            <label><input type="radio" name="shape" value="round"><span>Круглый</span></label>
-          </div></fieldset>
-          <div data-calc-mode="velocity" data-calc-shape="rectangle" class="form-pair">
-            <label>Ширина, мм<input name="width" type="text" inputmode="decimal" value="500" autocomplete="off"></label>
-            <label>Высота, мм<input name="height" type="text" inputmode="decimal" value="300" autocomplete="off"></label></div>
-          <div data-calc-mode="velocity" data-calc-shape="round" hidden>
-            <label>Диаметр, мм<input name="diameter" type="text" inputmode="decimal" value="400" autocomplete="off" disabled></label></div>
-          <div data-calc-mode="area" hidden><label>Заданная скорость, м/с<input name="velocity" type="text" inputmode="decimal" value="3" autocomplete="off" disabled></label></div>
-          <p id="calc-error" class="input-error" role="alert" hidden></p>
-          <button type="submit" class="button">Добавить к сравнению</button><p class="save-state" role="status" data-info></p>
-        </form>
-        <div class="calc-output" aria-labelledby="calc-result-title">
-          <div class="calc-shape" data-shape="rectangle" aria-hidden="true"><svg viewBox="0 0 330 127"></svg></div>
-          <div><h2 id="calc-result-title">Результат</h2><div class="calc-results" id="calc-results" aria-live="polite">
-            <div class="calc-result-main"><strong id="calc-main-value">—</strong><span id="calc-main-unit"></span><p id="calc-main-label">Средняя скорость</p></div>
-            <div class="calc-result-sub"><span id="calc-sub-label">Площадь сечения</span><strong id="calc-sub-value">—</strong></div>
-          </div></div>
-          ${request("Обсудить результат",{service:"ventilation",type:"calculator",style:"button-outline"})}
-        </div>
-      </div>
-      <section class="compare" hidden><div class="section-head"><h2>Сравнение вариантов</h2><button class="text-link" type="button" data-csv>Скачать CSV</button></div><div data-rows></div><div class="actions"><button class="button" type="button" data-attach>Включить в задание</button><button class="text-link" type="button" data-reset>Очистить сравнение</button></div></section>
-      <div class="calc-note"><p><strong>Как считаем.</strong> Средняя скорость равна объёмному расходу, делённому на площадь внутреннего сечения. Размеры вводятся в миллиметрах, расход автоматически приводится к м³/с.</p>
-        <p>Это предварительная геометрическая оценка. Потери давления, шум и требования к системе уточняются в проекте. <a class="text-link" href="https://handbook.ashrae.org/handbooks/F25/SI/F25_Ch21/F25_Ch21_si.aspx" rel="external">Справочник ASHRAE</a></p></div>
-    </section>`;
-}
-
 function partnersPage() {
-  return innerHero({title:"Архитекторам и генподрядчикам", intro:"Подключаемся к инженерной части объекта на стадии концепции, рабочего проекта или монтажа.", pathParts:[["Партнёрам"]], action:request("Обсудить сотрудничество",{type:"partner"})})
-    + `<section class="section wrap">${sectionHead("Где подключаемся")}<div class="scope-grid">
+  return innerHero({title:"Дизайнерам, архитекторам и генподрядчикам", intro:"Согласуем инженерные трассы, решётки и оборудование с дизайн-проектом до начала монтажа.", pathParts:[["Партнёрам"]], action:button("Как согласуем вентиляцию","#interior")})
+    + interiorCoordination({ photo, onPartners: true }) + designerIntake({ brand, request }) + `<section class="section wrap">${sectionHead("Где подключаемся")}<div class="scope-grid">
       <article data-reveal><h3>Проектные бюро</h3><p>Берём согласованные разделы и увязываем инженерные трассы с архитектурой.</p></article>
       <article data-reveal><h3>Генподрядчики</h3><p>Согласуем границы работ, этапы монтажа и документацию, которую нужно передать при сдаче.</p></article>
       <article data-reveal><h3>Собственники объектов</h3><p>Помогаем определить объём работ при новом строительстве, запуске помещения или реконструкции.</p></article>
@@ -328,7 +295,7 @@ function contactsPage() {
   return innerHero({title:"Контакты", intro:"Расскажите о своём объекте. Уточним состав работ и что потребуется для расчёта.", pathParts:[["Контакты"]], label:"Челябинск", action:request()})
     + `<section class="section wrap"><div class="contact-grid">
       <article data-reveal><h2>Позвонить</h2><a href="tel:${brand.tel}" class="contact-value">${brand.phone}</a></article>
-      <article data-reveal><h2>Написать на почту</h2><a href="mailto:${brand.email}" class="contact-value">${brand.email}</a><p>К письму можно приложить план объекта или техническое задание.</p></article>
+      <article data-reveal><h2>Написать в WhatsApp</h2><a href="${brand.whatsapp}" class="contact-value" target="_blank" rel="noopener noreferrer">Открыть чат</a><p>Прикрепите план, фото объекта или проект.</p></article><article data-reveal><h2>Написать на почту</h2><a href="mailto:${brand.email}" class="contact-value">${brand.email}</a><p>К письму можно приложить план объекта или техническое задание.</p></article>
     </div></section>` + faq(commonQuestions);
 }
 
@@ -350,7 +317,7 @@ page("/objects/", `Типы объектов — ${brand.name}`, "Инженер
 for (const s of sectors) page(sectorUrl(s.key), `${s.title} — ${brand.name}`, s.intro, sectorPage(s), {sector:s.key});
 page("/projects/", `Выполненные работы — ${brand.name}`, "Кейсы по вентиляции, отоплению, водоснабжению и канализации.", casesIndex());
 for (const p of allProjects) page(projectUrl(p.key), `${p.title} — ${brand.name}`, p.intro, p.key === 'iampho' ? iamPhoPage(p, { photo, brand, crumbs }) : casePage(p), {service:p.services[0],sector:p.sector});
-page("/calculator/", `Калькулятор воздуховода — ${brand.name}`, "Предварительный расчёт средней скорости и площади внутреннего сечения воздуховода.", calculatorPage(), {service:"ventilation"});
+page("/calculator/", `Калькулятор воздуховода — ${brand.name}`, "Предварительный расчёт средней скорости и площади внутреннего сечения воздуховода.", calculatorPage({ crumbs, request }), {service:"ventilation"});
 page("/partners/", `Архитекторам и генподрядчикам — ${brand.name}`, "Сотрудничество по инженерным разделам, проектированию и монтажу.", partnersPage());
 page("/brief/", "Задание для инженера — Проект 74", "Подготовьте исходные данные для проектирования и монтажа инженерных систем.", briefPage());
 page("/contacts/", `Контакты — ${brand.name}`, "Связаться с командой Энергоэффективные технологии 74 в Челябинске.", contactsPage());

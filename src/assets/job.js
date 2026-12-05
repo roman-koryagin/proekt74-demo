@@ -7,11 +7,14 @@ export function download(text,name,mime='text/plain'){
  const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:mime+';charset=utf-8'}))
  const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
-const systems={
+export const systems={
  ventilation:['Вентиляция','Назначение помещений, число людей и режим работы оборудования'],
  heating:['Отопление','Источник тепла, данные об утеплении и желаемая температура помещений'],
  water:['Водоснабжение','Место ввода воды, условия подключения и расположение сантехники'],
- drainage:['Канализация','Расположение выпусков, точка отвода стоков и известные высотные отметки']
+ drainage:['Канализация','Расположение выпусков, точка отвода стоков и известные высотные отметки'],
+ 'air-conditioning':['Кондиционирование','Назначение и теплопритоки помещений, место для наружных блоков и отвод конденсата'],
+ 'heat-supply':['Теплоснабжение','Точка подключения, технические условия и расчётная нагрузка'],
+ itp:['Тепловой пункт (ИТП)','Технические условия, тепловые нагрузки и параметры существующего ввода']
 }
 const sectors={
  home:['Частный дом','Этажность и режим проживания','Поэтажные планы дома и схема участка'],
@@ -114,17 +117,18 @@ export function drawSection(data){
  const w=round?r.diameter:decimal(data.width),h=round?w:decimal(data.height)
  const k=Math.min(165/w,76/h),a=w*k,b=h*k,x=146-a/2,y=72-b/2
  const label=(round?'Ø ':'')+fmt(w,2)+' мм'
- svg.innerHTML=`<g fill="none" stroke="#ff7436" stroke-width="2"><rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${round?a/2:0}" fill="#ff72331a"/></g>
+ svg.innerHTML=`<g fill="none" stroke="#c9ef9a" stroke-width="2"><rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${round?a/2:0}" fill="#c9ef9a1a"/></g>
  <g fill="none" stroke="#afbac4" stroke-width="1"><path d="M${x} ${y-3}V20m${a} 0V${y-3} M${x-4} 24h${a+8}"/><path stroke-dasharray="5 3" d="M${x-10} 72h${a+20}M146 ${y-7}v${b+14}"/></g>
  <g fill="white" font-family="monospace" font-size="13"><text x="146" y="15" text-anchor="middle">${label}</text>${round?'':'<text x="'+(x+a+10)+'" y="64">'+fmt(h,1)+' мм</text>'}</g>`
 }
 export function setupCompare(){
- const box=q('.compare'),status=q('[data-info]'),storage='p74.compare.v2',names=['Сечение','Расход','Площадь','Скорость']
+ const box=q('.compare'),compareLink=q('[data-comparison-link]'),status=q('[data-info]'),storage='p74.compare.v2',names=['Сечение','Расход','Площадь','Скорость']
  let entries=read(storage,[])
  if(!Array.isArray(entries))entries=[]
  entries=entries.filter(row=>row&&Array.isArray(row.fields)&&row.fields.length===4&&typeof row.summary==='string').slice(0,5)
  function update(){
   box.hidden=!entries.length
+  if(compareLink)compareLink.hidden=!entries.length
   q('[data-rows]').replaceChildren(...entries.map(({fields},i)=>{
    const row=document.createElement('div');row.className='comparison'
    fields.forEach((text,j)=>{const cell=document.createElement('span'),small=document.createElement('small');small.textContent=names[j];cell.append(small,document.createTextNode(text));row.append(cell)})
@@ -144,6 +148,6 @@ export function setupCompare(){
   if(entries.some(e=>e.id===item.id)){status.textContent='Этот вариант уже есть в сравнении. Измените размеры или расход.';return}
   if(entries.length>=5){status.textContent='Уже добавлено пять вариантов. Уберите один, чтобы добавить другой.';return}
   entries.push(item);update();status.textContent='В сравнении '+entries.length+' из 5. Измените параметры, чтобы добавить ещё один вариант.'
-  box.scrollIntoView({block:'nearest'})
+
  }
 }

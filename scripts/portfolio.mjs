@@ -33,7 +33,7 @@ export function portfolioShowcase({ items, h, photo }) {
         <a class="portfolio-image" href="/media/${project.image}.webp" data-gallery-image data-caption="${h(project.title)}" data-location="${h(project.location)}" aria-label="Увеличить изображение объекта ${h(project.title)}">
           ${photo(project.image, project.imageAlt, {sizes: '(max-width:760px) 100vw, 45vw'})}<span aria-hidden="true">⤢</span>
         </a>
-        <div class="portfolio-caption"><p>${h([project.type, project.location].filter(Boolean).join(' · '))}</p><h3><a href="/projects/${project.key}/">${h(project.title)}</a></h3><p>${h(project.intro)}</p></div>
+        <div class="portfolio-caption"><p>${h([project.type, project.location].filter(Boolean).join(' · '))}</p><h3><a href="/projects/${project.key}/">${h(project.title)}</a></h3><p>${h(project.intro)}</p><a class="text-link case-open" href="/projects/${project.key}/">Открыть кейс<span class="sr-only"> — ${h(project.title)}</span></a></div>
       </article>`).join('')}
       <dialog class="portfolio-dialog" aria-labelledby="portfolio-photo-title" data-gallery-dialog>
         <div class="portfolio-dialog-inner"><button class="close-button" type="button" data-close-gallery aria-label="Закрыть фотографию">×</button>
@@ -45,13 +45,25 @@ export function portfolioShowcase({ items, h, photo }) {
   </div></section>`;
 }
 
+const protocolUrl = "https://npspo.ru/Docs/%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%BB%D1%8B%20%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F/2025/%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%BB%20%E2%84%96330%20%D0%B7%D0%B0%D1%81%D0%B5%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%9F%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%90%D1%81%D1%81%D0%BE%D1%86%D0%B8%D0%B0%D1%86%D0%B8%D0%B8%20%C2%AB%D0%A1%D0%9F%D0%95%D0%A6%D0%9F%D0%A0%D0%9E%D0%95%D0%9A%D0%A2%D0%9E%D0%91%D0%AA%D0%95%D0%94%D0%98%D0%9D%D0%95%D0%9D%D0%98%D0%95%C2%BB%20%D0%BE%D1%82%2026.11.2025.pdf#page=2";
+
 export function equipmentDocuments({ request }) {
-  return `<section class="wrap equipment-documents" id="certificates" aria-labelledby="equipment-title">
-    <div><p class="eyebrow">Оборудование и документация</p><h2 id="equipment-title">Проверьте комплектацию до монтажа</h2><p>Если оборудование уже выбрано, укажите марку и модель. Если подбираете систему, перечислите позиции, по которым нужны документы.</p></div>
-    <div class="equipment-certificate">
-      <div class="equipment-certificate-icon">${icon('doc')}</div><h3>Сертификаты производителей вентиляции</h3>
-      <p>Запросите у инженера сертификаты по оборудованию, которое рассматриваете для своего объекта.</p>
-      ${request('Запросить сертификаты', {service:'ventilation',type:'certificates',style:'button-outline'})}
+  return `<section class="wrap document-section" id="certificates" aria-labelledby="equipment-title">
+    <header class="workshop-heading"><h2 id="equipment-title">Документы к проекту и оборудованию</h2><p>Проверяйте документ по организации или модели, указанной в вашем предложении.</p></header>
+    <div class="document-grid">
+      <article class="document-card">
+        <p class="workshop-label">Проектирование · СРО</p>
+        <h3>Протокол о приёме в проектную СРО</h3>
+        <p>Решение по ООО «Энергоэффективные технологии 74», ИНН 7452168731. Протокол №330 от 26.11.2025, пункт 2 на второй странице.</p>
+        <a class="document-preview" href="/media/sro-protocol-330.png" target="_blank" rel="noopener" aria-label="Увеличить фрагмент протокола №330"><img src="/media/sro-protocol-330.png" width="1280" height="322" loading="lazy" alt="Фрагмент протокола №330 о приёме ООО «Энергоэффективные технологии 74» в проектную СРО"></a>
+        <div class="actions"><a class="text-link" href="${protocolUrl}" target="_blank" rel="noopener noreferrer">Открыть оригинал PDF</a><a class="text-link" href="https://reestr.nopriz.ru/" target="_blank" rel="noopener noreferrer">Проверить актуальную запись</a></div>
+      </article>
+      <article class="document-card document-equipment">
+        <p class="workshop-label">Вентиляция и кондиционирование</p>
+        <h3>Документы на конкретное оборудование</h3>
+        <p>Укажите модель установки или пришлите спецификацию. По этим данным можно запросить паспорт, сертификат или декларацию на выбранную позицию.</p>
+        ${request('Запросить документы на оборудование', {service:'ventilation',type:'certificates',style:'button-outline',note:'Прошу прислать документы на оборудование. Марка и модель указаны в описании или во вложении.'})}
+      </article>
     </div>
   </section>`;
 }
