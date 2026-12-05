@@ -11,24 +11,45 @@ const systems = [
   ['exhaust', 'Общая вытяжка', 'Воздухообмен всего помещения', 'Смотрят, как воздух движется между зонами, где проходят каналы и как к оборудованию будут добираться для обслуживания.'],
 ];
 
-export function workshopHome({ photo, brand }) {
-  return `<section class="workshop-home">
-    <div class="wrap workshop-grid">
-      <div class="workshop-copy">
+export function workshopHome({ photo, request }) {
+  return `<section class="workshop-home site-cover">
+    <div class="site-cover-visual">${photo('project-spirit','Интерьер фитнес-клуба Spirit Fitness из портфолио компании',{eager:true,sizes:'100vw'})}</div>
+    <div class="wrap site-cover-inner">
+      <div class="site-cover-copy">
         <p class="workshop-label">Проект 74 · Челябинск</p>
-        <h1>Вентиляция,<br>климат и тепло</h1>
-        <p>Проектируем и монтируем инженерные системы. От вентиляции одного помещения до отопления и теплового пункта здания.</p>
-        <div class="actions"><a class="button" href="${restaurant}#your-object">Обсудить вентиляцию</a><a class="button button-outline" href="tel:${brand.tel}">Позвонить</a></div>
+        <h1>Инженерия<br>от проекта<br>до запуска</h1>
+        <p>Проектируем и монтируем вентиляцию, отопление, водоснабжение и канализацию. Берём отдельную систему и весь комплекс работ.</p>
+        <div class="actions">${request('Обсудить проект')}<a class="button button-outline" href="#engineering-model">Смотреть этапы</a></div>
+        <a class="design-entry" href="/partners/#submit-plan">Передать дизайн-проект на проверку</a>
       </div>
-      <figure class="workshop-visual">
-        ${photo('design-model','Аксонометрия воздуховодов и оборудования из раздела проектирования компании',{eager:true,sizes:'(max-width:760px) 100vw, 52vw'})}
-        <figcaption><span>Инженерный проект</span><strong>Как проходят воздуховоды</strong><a href="${restaurant}#airflow">Открыть интерактивную схему</a></figcaption>
-      </figure>
-      <nav class="workshop-routes" aria-label="Начать по типу объекта">
-        <a href="${restaurant}"><strong>Кафе и рестораны</strong><span>Приток зала и вытяжка кухни</span></a>
-        <a href="/services/air-conditioning/#your-object"><strong>Офисы и магазины</strong><span>Кондиционирование по зонам</span></a>
-        <a href="/services/heating/#your-object"><strong>Дома и здания</strong><span>Отопление и тепловые системы</span></a>
-      </nav>
+      <a class="site-cover-case" href="/projects/spirit-fitness/"><span>Выполненный объект</span><strong>Spirit Fitness</strong><span>Водоснабжение, водоотведение, теплогенераторная</span></a>
+    </div>
+  </section>
+  <nav class="wrap site-project-routes" aria-label="Начать по типу объекта">
+    <a href="${restaurant}"><strong>Кафе и рестораны</strong><span>Приток зала и вытяжка кухни</span></a>
+    <a href="/objects/business/"><strong>Офисы и магазины</strong><span>Климат и инженерные сети</span></a>
+    <a href="/objects/home/"><strong>Дома и коттеджи</strong><span>Отопление, вода и вентиляция</span></a>
+    <a href="/objects/industry/"><strong>Производства и склады</strong><span>Новые системы и реконструкция</span></a>
+  </nav>`;
+}
+
+export function interiorCoordination({ photo, onPartners = false }) {
+  return `<section class="wrap coordination" id="interior">
+    <figure>
+      <a href="/media/ventilation-plan.webp" target="_blank" rel="noopener" aria-label="Открыть план воздуховодов в полном размере">${photo('ventilation-plan','Рабочий план вентиляционных трасс из раздела проектирования компании',{sizes:'(max-width:760px) 100vw, 48vw'})}</a>
+      <figcaption>Пример плана вентиляции из раздела проектирования компании</figcaption>
+    </figure>
+    <div class="coordination-copy">
+      <p class="workshop-label">Для дизайнеров, архитекторов и владельцев помещений</p>
+      <h2>Вписываем вентиляцию в интерьер</h2>
+      <p>Сверяем проект вентиляции с потолками, светом и расстановкой мебели до начала монтажа. Так можно заранее понять, где пройдут каналы и как будут выглядеть решётки.</p>
+      <dl>
+        <div><dt>Потолки и трассы</dt><dd>Проверяем высоты и места пересечения со светом, балками и другими сетями.</dd></div>
+        <div><dt>Решётки и диффузоры</dt><dd>Согласуем расположение и привязки на плане потолка.</dd></div>
+        <div><dt>Доступ для обслуживания</dt><dd>Находим места под оборудование и ревизионные люки.</dd></div>
+      </dl>
+      <div class="actions"><a class="button" href="${onPartners ? '#submit-plan' : '/partners/#submit-plan'}">Передать план на проверку</a>${onPartners ? '' : '<a class="text-link" href="/partners/#interior">Как работаем с дизайнерами</a>'}</div>
+      ${onPartners ? '<p class="coordination-note">Для первого разговора пригодятся план помещения, план потолков и разрезы с отметками высот. Если чертежей пока нет, можно начать с планировки.</p>' : ''}
     </div>
   </section>`;
 }
