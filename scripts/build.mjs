@@ -5,7 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { brand, services, sectors, projects, stages, commonQuestions } from "../src/content.mjs";
 import { deliveryProjects, priorityServices } from "../src/service-detail.mjs";
 import { priorityNavigation, priorityPage } from "./service-pages.mjs";
-import { projectCover, portfolioShowcase, equipmentDocuments } from "./portfolio.mjs";
+import { portfolioShowcase, equipmentDocuments } from "./portfolio.mjs";
+import { workshopHome, restaurantPage, iamPhoPage } from "./restaurant.mjs";
 
 const priorityByKey = new Map(priorityServices.map((service) => [service.key, service]));
 const serviceDirectory = [...priorityServices, ...services.filter(({ key }) => !priorityByKey.has(key))];
@@ -19,6 +20,7 @@ const media = {
   "project-iampho": [1024, 768, 620], "project-plov": [616, 544, 616],
   "project-cosmos": [1250, 703, 620], "project-vert": [1250, 812, 620],
   "project-slava": [1200, 675, 620], "project-spirit": [1250, 938, 620],
+  "design-model": [1024, 721, 670], "restaurant-reference": [1400, 1093, 670],
 };
 
 const h = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -58,7 +60,7 @@ function header(path) {
     <div class="wrap header-inner">${brandMark()}
       <button type="button" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
       <nav id="primary-nav" aria-label="Основное меню">${links}</nav>
-      <div class="header-actions"><a class="header-phone" href="tel:${brand.tel}">${brand.phone}</a>${request("Обсудить проект", {style:"button-small"})}</div>
+      <div class="header-actions"><a class="header-phone" href="tel:${brand.tel}">${brand.phone}</a>${request("Обсудить проект", {style:"button-small"})}<a class="button button-outline header-call" href="tel:${brand.tel}">Позвонить</a></div>
     </div>
   </header>`;
 }
@@ -124,6 +126,8 @@ function layout(path, title, description, body, data = {}) {
   <link rel="stylesheet" href="/assets/studio.css">
   <link rel="stylesheet" href="/assets/service-pages.css">
   <link rel="stylesheet" href="/assets/portfolio.css">
+  <link rel="stylesheet" href="/assets/restaurant.css">
+  ${["/services/restaurant-ventilation/","/projects/iampho/"].includes(path) ? '<script type="module" src="/assets/restaurant.js"></script>' : ''}
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   <script type="module" src="/assets/app.js"></script>
   ${path === '/' ? '<script type="module" src="/assets/portfolio.js"></script>' : ''}
@@ -207,7 +211,7 @@ function innerHero({title, intro, picture, alt, pathParts, label, action = "", u
 
 function home(){
   const featuredProjects = ['iampho','spirit-fitness','vert-spa','cosmos-hotel'].map(projectFor);
-  return projectCover({ photo, h, projectFor, request })+priorityNavigation(priorityServices,h)
+  return workshopHome({ photo, brand })+priorityNavigation(priorityServices,h)
     +portfolioShowcase({ items:featuredProjects, h, photo })+equipmentDocuments({ request })+studio()
     +`<section class="section wrap" id="objects">${sectionHead("Объекты","Выберите тип здания, чтобы посмотреть состав работ и примеры.")}${sectorCards(sectors)}</section>
 <div class="proof"><div class="wrap proof-grid"><div><strong>950+</strong><span>проектов по данным компании</span></div><div><strong>10+ лет</strong><span>работы с инженерными сетями</span></div><div><strong>Одна команда</strong><span>проект и монтаж</span></div></div></div>`+processSection()+faq(commonQuestions)+bigCta()
@@ -336,13 +340,16 @@ page("/", `${brand.name} — инженерные системы`, "Проект
 page("/services/", `Инженерные услуги — ${brand.name}`, "Проектирование и монтаж инженерных сетей. Услуги по вентиляции, отоплению, воде и канализации.", servicesIndex());
 for (const s of serviceDirectory) {
   const related = ["heating", "heat-supply", "itp"].includes(s.key) ? ["heating", "heat-supply", "itp"] : ["ventilation", "restaurant-ventilation", "air-conditioning"];
-  const content = priorityByKey.has(s.key) ? priorityPage(s, { h, crumbs, request, photo, projectFor, faq, button, related: related.filter(key=>key!==s.key).map(serviceFor), certificates: ['ventilation','restaurant-ventilation'].includes(s.key) ? equipmentDocuments({ request }) : '' }) : servicePage(s);
+  const certificates = ['ventilation','restaurant-ventilation'].includes(s.key) ? equipmentDocuments({ request }) : '';
+  const options = { h, crumbs, request, photo, projectFor, faq, button, brand, related: related.filter(key=>key!==s.key).map(serviceFor), certificates };
+  const content = s.key === 'restaurant-ventilation' ? restaurantPage(s, options)
+    : priorityByKey.has(s.key) ? priorityPage(s, options) : servicePage(s);
   page(serviceUrl(s.key), `${s.title} в Челябинске — ${brand.name}`, s.intro, content, {service:s.key});
 }
 page("/objects/", `Типы объектов — ${brand.name}`, "Инженерные системы для частных домов, коммерческих и промышленных объектов.", sectorsIndex());
 for (const s of sectors) page(sectorUrl(s.key), `${s.title} — ${brand.name}`, s.intro, sectorPage(s), {sector:s.key});
 page("/projects/", `Выполненные работы — ${brand.name}`, "Кейсы по вентиляции, отоплению, водоснабжению и канализации.", casesIndex());
-for (const p of allProjects) page(projectUrl(p.key), `${p.title} — ${brand.name}`, p.intro, casePage(p), {service:p.services[0],sector:p.sector});
+for (const p of allProjects) page(projectUrl(p.key), `${p.title} — ${brand.name}`, p.intro, p.key === 'iampho' ? iamPhoPage(p, { photo, brand, crumbs }) : casePage(p), {service:p.services[0],sector:p.sector});
 page("/calculator/", `Калькулятор воздуховода — ${brand.name}`, "Предварительный расчёт средней скорости и площади внутреннего сечения воздуховода.", calculatorPage(), {service:"ventilation"});
 page("/partners/", `Архитекторам и генподрядчикам — ${brand.name}`, "Сотрудничество по инженерным разделам, проектированию и монтажу.", partnersPage());
 page("/brief/", "Задание для инженера — Проект 74", "Подготовьте исходные данные для проектирования и монтажа инженерных систем.", briefPage());
