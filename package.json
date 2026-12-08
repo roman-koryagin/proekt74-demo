@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "build:pages": "node scripts/pages.mjs",
+    "build:pages": "node publish-motion.mjs",
     "test": "node --test tests/*.test.mjs"
   }
 }
